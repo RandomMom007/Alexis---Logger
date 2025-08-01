@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Physician Logger</title>
+</head>
+<body>
+  <h2>Submitting Physician to Google Sheet...</h2>
+  <p id="status">Please wait.</p>
+
+  <script>
+    const url = new URL(window.location.href);
+    const params = Object.fromEntries(url.searchParams.entries());
+
+    const endpoint = "https://script.google.com/macros/s/AKfycbzs-vdJyf0azw6IWSw_472OxqlLkrzpv5FJGPDwWGKCOdpnPieS6YCs054bVPSh1Ec2JQ/exec";
+
+    const payload = {
+      token: params.token,
+      firstName: params.firstName,
+      lastName: params.lastName,
+      degree: params.degree,
+      npi: params.npi || "",
+      email: params.email,
+      specialty: params.specialty,
+      subspecialty: params.subspecialty,
+      location: params.location,
+      phone: params.phone,
+      source: params.source,
+      profile: params.profile
+    };
+
+    fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(r => r.text())
+    .then(result => {
+      document.getElementById("status").innerText = result;
+    })
+    .catch(error => {
+      document.getElementById("status").innerText = "Error: " + error.message;
+    });
+  </script>
+</body>
+</html>
